@@ -81,10 +81,10 @@ ProPresenter 7 — free, with a double-click installer for Mac and Windows.
 | `MIZOCL` | Common Language Bible (Mizo 1995) | Mizo |
 | `JCLB` | Jinghpaw Common Language Bible (2009) | Jinghpaw (Kachin) |
 | `JHVB` | Jinghpaw Hanson Version Bible (2009) | Jinghpaw (Kachin) |
-| `BJB` | Judson Bible | Burmese |
-| `MSB` | Myanmar Standard Bible | Burmese |
-| `MCL` | Myanmar Common Language Bible (2005) | Burmese |
-| `MNWT` | New World Translation (Burmese 2010) | Burmese |
+| `BJB` | Judson Bible – သမ္မာကျမ်း (ယုဒသန်) | Burmese |
+| `MSB` | Myanmar Standard Bible – သမ္မာကျမ်း (မြန်မာ့စံမီ) | Burmese |
+| `MCL` | Myanmar Common Language Bible (2005) – သမ္မာကျမ်း (ခေတ်သုံး) | Burmese |
+| `MNWT` | New World Translation (Burmese 2010) – ကမ္ဘာသစ်ဘာသာပြန်ကျမ်း (နေ့စဉ်သုံး) | Burmese |
 | `KJV` | King James Version | English |
 
 These translations are copyrighted by the **Bible Society of Myanmar**, the

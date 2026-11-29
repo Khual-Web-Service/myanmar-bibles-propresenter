@@ -1,5 +1,5 @@
 {
-  "$comment": "Manifest of the ProPresenter Bible bundles in bibles/. Each bundle lives in bibles/<abbreviation>/ so it is readable here; 'uuid' is the folder name ProPresenter requires once installed, and 'abbreviation' is the code it registers. 'languages' is what both installers offer, one choice per language in this order; 'default' ones start ticked. Every Bible's 'language' must be listed there. 'replaces' names older package files of the same Bible that the Mac installer removes. 'known_gaps' lists chapters missing from a Bible's only source, so validate.py accepts them.",
+  "$comment": "Manifest of the ProPresenter Bible bundles in bibles/. Each bundle lives in bibles/<abbreviation>/ so it is readable here; 'uuid' is the folder name ProPresenter requires once installed, and 'abbreviation' is the code it registers. 'languages' is what both installers offer, one choice per language in this order; 'default' ones start ticked. Every Bible's 'language' must be listed there. 'replaces' names older package files of the same Bible that the Mac installer removes. 'known_gaps' lists chapters missing from a Bible's only source, so validate.py accepts them. 'local_name' is a Bible's name in its own script, shown beside the English name in both installers.",
   "languages": [
     {
       "code": "ctd",
@@ -56,7 +56,7 @@
     },
     {
       "code": "mya",
-      "name": "Burmese (Myanmar)"
+      "name": "Burmese (မြန်မာ)"
     },
     {
       "code": "eng",
@@ -90,6 +90,7 @@
       "uuid": "6fb393b4-c811-4a0f-baf6-b0de76a88714",
       "abbreviation": "BJB",
       "name": "Judson Bible",
+      "local_name": "သမ္မာကျမ်း (ယုဒသန်)",
       "language": "mya",
       "license": "© 1933 McGuire revision (public domain)",
       "replaces": [
@@ -190,6 +191,7 @@
       "uuid": "a611a6b9-6fe4-5100-b43b-154433f53fb5",
       "abbreviation": "MSB",
       "name": "Myanmar Standard Bible",
+      "local_name": "သမ္မာကျမ်း (မြန်မာ့စံမီ)",
       "language": "mya",
       "license": "Myanmar Standard Bible © 2013, 2017 Global Bible Initiative",
       "source": "laisiangtho/bible json/1391.json"
@@ -198,6 +200,7 @@
       "uuid": "f2cc3a33-dfa0-553c-8ef0-df34b64c7f7a",
       "abbreviation": "MCL",
       "name": "Myanmar Common Language Bible (2005)",
+      "local_name": "သမ္မာကျမ်း (ခေတ်သုံး)",
       "language": "mya",
       "license": "Common Language Bible © 2005 Bible Society of Myanmar, via eBible.org",
       "source": "ebible.org mya_usfm.zip",
@@ -211,6 +214,7 @@
       "uuid": "1ca6f0d5-5bd0-53e3-bf82-c7198e41e5a9",
       "abbreviation": "MNWT",
       "name": "New World Translation (Burmese 2010)",
+      "local_name": "ကမ္ဘာသစ်ဘာသာပြန်ကျမ်း (နေ့စဉ်သုံး)",
       "language": "mya",
       "license": "New World Translation (Burmese 2010) © JW.ORG",
       "source": "laisiangtho/bible json/jwmynwt.json"

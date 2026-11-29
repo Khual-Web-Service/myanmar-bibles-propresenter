@@ -127,7 +127,9 @@ def layout(work: Path, version: str, dist: Path) -> list:
         script.chmod(0o755)
 
         pkg_id = f"{IDENTIFIER}.{code}"
-        detail = "; ".join(f"{b['name']} ({b['abbreviation']})" for b in bibles)
+        detail = "; ".join(
+            f"{b['name']}" + (f" – {b['local_name']}" if b.get("local_name") else "")
+            + f" ({b['abbreviation']})" for b in bibles)
         selected = "true" if lang.get("default") else "false"
         outline.append(f'        <line choice="{code}"/>')
         choices.append(
