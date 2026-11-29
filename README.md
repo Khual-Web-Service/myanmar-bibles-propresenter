@@ -82,8 +82,8 @@ ProPresenter 7 — free, with a double-click installer for Mac and Windows.
 | `JCLB` | Jinghpaw Common Language Bible (2009) | Jinghpaw (Kachin) |
 | `JHVB` | Jinghpaw Hanson Version Bible (2009) | Jinghpaw (Kachin) |
 | `BJB` | Judson Bible | Burmese |
-| `MSV` | Myanmar Standard Version (2005) | Burmese |
-| `MCL` | Myanmar Common Language (2005) | Burmese |
+| `MSB` | Myanmar Standard Bible | Burmese |
+| `MCL` | Myanmar Common Language Bible (2005) | Burmese |
 | `MNWT` | New World Translation (Burmese 2010) | Burmese |
 | `KJV` | King James Version | English |
 
@@ -170,9 +170,19 @@ git clone --depth 1 https://github.com/laisiangtho/bible ../laisiangtho-bible
 python3 tools/import_laisiangtho.py ../laisiangtho-bible   # rewrites bibles/<CODE>/ and bibles.json
 ```
 
-Matu, Thaiphum and Eastern Khumi come from eBible.org's USFM downloads instead
-(Matu because the laisiangtho copy has its New Testament books misnumbered).
-Unzip `https://ebible.org/Scriptures/<id>_usfm.zip` for `hltmcsb`, `cekak` and
-`cth` into one folder each and pass `--ebible <that folder>`. The importer
+Matu, Thaiphum, Eastern Khumi and the Myanmar Common Language Bible come from
+eBible.org's USFM downloads instead (Matu because the laisiangtho copy has its
+New Testament books misnumbered; the Common Language Bible because laisiangtho's
+`mcl2005` has Genesis 1 in place of Proverbs 25 and Habakkuk 3 and drops its
+tables). Unzip `https://ebible.org/Scriptures/<id>_usfm.zip` for `hltmcsb`,
+`cekak`, `cth` and `mya` into one folder each and pass `--ebible <that folder>`. The importer
 reads USFM rather than the BibleNLP corpus, because the corpus uses Hebrew
 verse numbering and drops Malachi 4.
+
+laisiangtho's labels for its two "2005" Burmese Bibles are crossed: `mcl2005`
+is the Common Language Bible (2005), and `1391` is the Myanmar Standard Bible
+(Global Bible Initiative, 2013/2017), imported here as `MSB`.
+
+Known gaps in the sources: the Common Language Bible has no Habakkuk 3 (listed
+as `known_gaps` in `bibles.json`), and its source uses Judson's text for Job,
+Proverbs and Ecclesiastes.

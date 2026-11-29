@@ -107,7 +107,8 @@ def check(bundle_dir: Path, entry: dict, errors: list, warnings: list) -> None:
         if code in CHAPTERS:
             nums = {int(c.get("number")) for c in root.iter("chapter")
                     if (c.get("number") or "").isdigit()}
-            gaps = sorted(set(range(1, CHAPTERS[code] + 1)) - nums)
+            known = set(entry.get("known_gaps", {}).get(code, []))
+            gaps = sorted(set(range(1, CHAPTERS[code] + 1)) - nums - known)
             if gaps:
                 errors.append(f"{tag}: {code} is missing chapter(s) {_ranges(gaps)}")
 
