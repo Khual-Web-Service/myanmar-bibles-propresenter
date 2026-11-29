@@ -11,6 +11,13 @@
     Close ProPresenter before running, and run this from an elevated PowerShell
     prompt (ProgramData\RenewedVision usually needs administrator rights).
 
+    With no -Languages it lists the languages and asks which to install, so a
+    church installs only the Bibles it reads. Run it again to add more.
+
+.PARAMETER Languages
+    Language codes to install without asking, from "languages" in bibles.json
+    (for example ctd,eng), or "all".
+
 .PARAMETER BiblesPath
     Override the ProPresenter Bibles folder.
 
@@ -19,9 +26,13 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools\install-windows.ps1
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File tools\install-windows.ps1 -Languages ctd,eng
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
+    [string[]]$Languages,
     [string]$BiblesPath = (Join-Path $env:ProgramData 'RenewedVision\ProPresenter\Bibles')
 )
 
@@ -33,6 +44,65 @@ $manifest = Get-Content (Join-Path $repoRoot 'bibles.json') -Raw | ConvertFrom-J
 if (Get-Process -Name 'ProPresenter' -ErrorAction SilentlyContinue) {
     throw 'ProPresenter is running. Quit it first, then run this script again.'
 }
+
+# --- which languages -------------------------------------------------------
+# Only languages that have a Bible here, in the order bibles.json lists them.
+$offered = @($manifest.languages | Where-Object {
+    $code = $_.code
+    @($manifest.bibles | Where-Object { $_.language -eq $code }).Count -gt 0
+})
+
+function Get-Choice([string]$answer) {
+    # Turns "1 15", "1,15" or "a" into language codes; $null if not valid.
+    $answer = $answer.Trim()
+    if ($answer -eq '') {
+        return @($offered | Where-Object { $_.default } | ForEach-Object { $_.code })
+    }
+    if ($answer -match '^(a|all)$') { return @($offered | ForEach-Object { $_.code }) }
+    $codes = @()
+    foreach ($token in ($answer -split '[\s,;]+' | Where-Object { $_ })) {
+        $number = 0
+        if (-not [int]::TryParse($token, [ref]$number) -or $number -lt 1 -or $number -gt $offered.Count) {
+            return $null
+        }
+        $codes += $offered[$number - 1].code
+    }
+    return @($codes | Select-Object -Unique)
+}
+
+if ($Languages) {
+    $wanted = @($Languages | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
+    if ($wanted -contains 'all') {
+        $selected = @($offered | ForEach-Object { $_.code })
+    } else {
+        $unknown = @($wanted | Where-Object { $_ -notin @($offered | ForEach-Object { $_.code }) })
+        if ($unknown.Count) {
+            throw "Unknown language code(s): $($unknown -join ', '). Use: $(($offered | ForEach-Object { $_.code }) -join ', '), or all."
+        }
+        $selected = $wanted
+    }
+} else {
+    Write-Host ''
+    Write-Host 'Which Bibles do you want to install?'
+    Write-Host ''
+    for ($i = 0; $i -lt $offered.Count; $i++) {
+        $code = $offered[$i].code
+        $abbrs = ($manifest.bibles | Where-Object { $_.language -eq $code } | ForEach-Object { $_.abbreviation }) -join ', '
+        Write-Host ('  {0,2}  {1,-20} {2}' -f ($i + 1), $offered[$i].name, $abbrs)
+    }
+    $defaults = ($offered | Where-Object { $_.default } | ForEach-Object { $_.name }) -join ' and '
+    Write-Host ''
+    Write-Host 'Type the numbers you want, with spaces between them (for example: 1 15).'
+    Write-Host "Type A for all of them. Press Enter alone for $defaults."
+    while ($true) {
+        $selected = Get-Choice (Read-Host 'Your choice')
+        if ($null -ne $selected -and $selected.Count) { break }
+        Write-Host "Please type numbers from 1 to $($offered.Count), or A."
+    }
+}
+
+$bibles = @($manifest.bibles | Where-Object { $_.language -in $selected })
+Write-Host "`nInstalling: $(($bibles | ForEach-Object { $_.abbreviation }) -join ', ')`n"
 
 if (-not (Test-Path $BiblesPath)) {
     if ($PSCmdlet.ShouldProcess($BiblesPath, 'Create Bibles folder')) {
@@ -58,10 +128,10 @@ if (Test-Path $prefFile) {
     }
 }
 
-foreach ($bible in $manifest.bibles) {
+foreach ($bible in $bibles) {
     # Readable folder here, UUID folder once installed - ProPresenter requires
     # the installed folder to be named for the UUID in BibleData.proPref.
-    $source = Join-Path $repoRoot "bibles\$($bible.abbreviation)"
+    $source = Join-Path (Join-Path $repoRoot 'bibles') $bible.abbreviation
     $target = Join-Path $BiblesPath $bible.uuid
 
     if (-not (Test-Path $source)) {

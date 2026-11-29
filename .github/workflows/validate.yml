@@ -36,3 +36,52 @@ jobs:
           name: rvbible-packages
           path: dist/*.rvbible
           if-no-files-found: error
+
+      - name: Mac installer offers one choice per language
+        run: |
+          work="$RUNNER_TEMP/pkg-layout"
+          codes=$(python3 tools/pkg_layout.py "$work" 0.0 dist)
+          echo "$codes"
+          python3 - "$work" <<'PY'
+          import json, sys, xml.etree.ElementTree as ET
+          from pathlib import Path
+          work = Path(sys.argv[1])
+          m = json.load(open("bibles.json"))
+          root = ET.parse(work / "distribution.xml").getroot()
+          assert root.find("options").get("customize") == "always"
+          choices = {c.get("id"): c for c in root.iter("choice")}
+          for lang in m["languages"]:
+              c = choices[lang["code"]]
+              want = "true" if lang.get("default") else "false"
+              assert c.get("start_selected") == want, lang["code"]
+              have = sorted(p.name for p in (work / "pkgs" / lang["code"] / "root").rglob("*.rvbible"))
+              need = sorted(b["abbreviation"] + ".rvbible" for b in m["bibles"] if b["language"] == lang["code"])
+              assert have == need, (lang["code"], have, need)
+          print(f"{len(choices)} language choices OK")
+          PY
+          for f in "$work"/pkgs/*/scripts/postinstall; do bash -n "$f"; done
+
+      - name: Windows installer installs only the chosen languages
+        shell: pwsh
+        run: |
+          $m = Get-Content bibles.json -Raw | ConvertFrom-Json
+          function Check($dest, $codes) {
+            $want = @($m.bibles | Where-Object { $_.language -in $codes })
+            $folders = @(Get-ChildItem $dest -Directory | ForEach-Object Name | Sort-Object)
+            $expect = @($want | ForEach-Object uuid | Sort-Object)
+            if (Compare-Object $folders $expect) { throw "folders: $folders, expected $expect" }
+            $pref = Get-Content (Join-Path $dest 'BibleData.proPref') -Raw
+            if (([regex]::Matches($pref, '"[^"]+"')).Count -ne $want.Count) { throw "pref: $pref" }
+            Write-Host "OK $($codes -join ','): $(($want | ForEach-Object abbreviation) -join ', ')"
+          }
+          $a = Join-Path $env:RUNNER_TEMP 'win-a'
+          ./tools/install-windows.ps1 -Languages ctd,eng -BiblesPath $a
+          Check $a @('ctd', 'eng')
+          # Running again with another language adds to what is there.
+          ./tools/install-windows.ps1 -Languages mya -BiblesPath $a
+          Check $a @('ctd', 'eng', 'mya')
+          # The typed menu: a bad answer is asked again, then "2 14".
+          $b = Join-Path $env:RUNNER_TEMP 'win-b'
+          "x`n2 14`n" | pwsh -NoProfile -File ./tools/install-windows.ps1 -BiblesPath $b
+          if ($LASTEXITCODE) { throw "menu run failed ($LASTEXITCODE)" }
+          Check $b @($m.languages[1].code, $m.languages[13].code)

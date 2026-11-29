@@ -1,33 +1,110 @@
 {
-  "$comment": "Manifest of the ProPresenter Bible bundles in bibles/. Each bundle lives in bibles/<abbreviation>/ so it is readable here; 'uuid' is the folder name ProPresenter requires once installed, and 'abbreviation' is the code it registers.",
+  "$comment": "Manifest of the ProPresenter Bible bundles in bibles/. Each bundle lives in bibles/<abbreviation>/ so it is readable here; 'uuid' is the folder name ProPresenter requires once installed, and 'abbreviation' is the code it registers. 'languages' is what both installers offer, one choice per language in this order; 'default' ones start ticked. Every Bible's 'language' must be listed there. 'replaces' names older package files of the same Bible that the Mac installer removes.",
+  "languages": [
+    {
+      "code": "ctd",
+      "name": "Tedim (Zolai)",
+      "default": true
+    },
+    {
+      "code": "zom",
+      "name": "Zo / Zou"
+    },
+    {
+      "code": "pck",
+      "name": "Paite"
+    },
+    {
+      "code": "csy",
+      "name": "Sizang (Siyin)"
+    },
+    {
+      "code": "tcz",
+      "name": "Thadou (Kuki)"
+    },
+    {
+      "code": "cfm",
+      "name": "Falam"
+    },
+    {
+      "code": "cnh",
+      "name": "Hakha (Lai)"
+    },
+    {
+      "code": "mrh",
+      "name": "Mara"
+    },
+    {
+      "code": "hlt",
+      "name": "Matu"
+    },
+    {
+      "code": "cth",
+      "name": "Thaiphum"
+    },
+    {
+      "code": "cek",
+      "name": "Eastern Khumi"
+    },
+    {
+      "code": "lus",
+      "name": "Mizo"
+    },
+    {
+      "code": "kac",
+      "name": "Jinghpaw (Kachin)"
+    },
+    {
+      "code": "mya",
+      "name": "Burmese (Myanmar)"
+    },
+    {
+      "code": "eng",
+      "name": "English",
+      "default": true
+    }
+  ],
   "bibles": [
     {
       "uuid": "67592240-9721-49d1-b371-7fe07372c81a",
       "abbreviation": "TDB",
       "name": "Tedim (Chin) Bible",
       "language": "ctd",
-      "license": "Tedim (Chin) Bible © Bible Society of Myanmar"
+      "license": "Tedim (Chin) Bible © Bible Society of Myanmar",
+      "replaces": [
+        "Tedim_Bible_Revision_2017.rvbible",
+        "Tedim_(Chin)_Bible.rvbible"
+      ]
     },
     {
       "uuid": "96b9702a-50ed-4ac3-98a8-3b0d7ff2c955",
       "abbreviation": "TB77",
       "name": "Chin 1977 (Tedim Bible)",
       "language": "ctd",
-      "license": "Tedim Bible © Bible Society of Myanmar, 1977"
+      "license": "Tedim Bible © Bible Society of Myanmar, 1977",
+      "replaces": [
+        "Chin_1977_(Tedim Bible).rvbible"
+      ]
     },
     {
       "uuid": "6fb393b4-c811-4a0f-baf6-b0de76a88714",
       "abbreviation": "BJB",
       "name": "Judson Bible",
       "language": "mya",
-      "license": "© 1933 McGuire revision (public domain)"
+      "license": "© 1933 McGuire revision (public domain)",
+      "replaces": [
+        "bjb-my.rvbible"
+      ]
     },
     {
       "uuid": "697e913c-fe45-4f55-87b0-7c156c52e87b",
       "abbreviation": "KJV",
       "name": "King James Version",
       "language": "eng",
-      "license": "Crown Copyright in UK"
+      "license": "Crown Copyright in UK",
+      "replaces": [
+        "kjv-en.rvbible"
+      ]
     },
     {
       "uuid": "2feaf0af-dbc4-566f-a053-c6f37d66e8af",

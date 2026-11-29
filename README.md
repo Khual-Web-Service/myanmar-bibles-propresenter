@@ -19,10 +19,13 @@ ProPresenter 7 — free, with a double-click installer for Mac and Windows.
 9. Click **Open Anyway** once more in the box that appears, then type your Mac
    password. This warning is normal for free software that does not come from
    Apple, and you only see it the first time.
-10. Click **Continue**, then **Install**, and type your Mac password when asked.
-11. Quit ProPresenter completely with **Cmd+Q**.
-12. Open ProPresenter again and look in the Bible view.
-13. Repeat steps 11 and 12 once more if a bible is still missing.
+10. Click **Continue** until you see the list of languages. Tick the
+    languages your church uses and untick the rest. Tedim and English are
+    ticked to start with.
+11. Click **Continue**, then **Install**, and type your Mac password when asked.
+12. Quit ProPresenter completely with **Cmd+Q**.
+13. Open ProPresenter again and look in the Bible view.
+14. Repeat steps 12 and 13 once more if a bible is still missing.
 
 ## Install (Windows)
 
@@ -35,11 +38,17 @@ ProPresenter 7 — free, with a double-click installer for Mac and Windows.
 6. Double-click **Install.bat**.
 7. Click **Yes** when Windows asks for permission to make changes.
 8. Click **More info**, then **Run anyway**, if a blue warning box appears.
-9. Wait for the black window to say it is finished, then press any key.
-10. Close ProPresenter completely, open it again, and look in the Bible view.
+9. The black window lists the languages with a number beside each. Type the
+   numbers your church needs with spaces between them (for example `1 15`)
+   and press Enter. Type `A` for all of them, or just press Enter for Tedim
+   and English.
+10. Wait for the window to say it is finished, then press any key.
+11. Close ProPresenter completely, open it again, and look in the Bible view.
 
 ## Problems?
 
+- **I need another language later.** Run the installer again and choose
+  just that language. The Bibles you already have stay installed.
 - **A bible is missing.** Quit ProPresenter and open it again, twice. It looks
   for new bibles only when it starts.
 - **Still missing, or the words look old.** An older copy of a bible may already be
@@ -86,6 +95,11 @@ reproduce or distribute them.
 
 ## For developers
 
+**Languages.** `languages` in [`bibles.json`](bibles.json) is the list both
+installers offer, in order, and `default: true` marks the ones ticked to start
+with. Each Bible's `language` code puts it under one of them. Add a language
+there when adding a Bible in a new one.
+
 **Layout.** `bibles/<CODE>/` holds one bundle per translation — `metadata.xml`
 (DBL 1.2), `rvmetadata.xml`, `USX/` and the legacy `USX_1/`, plus a
 `SearchIndex/` where one exists. [`bibles.json`](bibles.json) maps each code to
@@ -110,7 +124,9 @@ has its books under `release/USX_1/`.
 **Windows.** [`tools/install-windows.ps1`](tools/install-windows.ps1) copies the
 bundles into `C:\ProgramData\RenewedVision\ProPresenter\Bibles` and *merges*
 entries into `InstalledBiblesNew` in `BibleData.proPref` (backing it up), rather
-than replacing the file. `-WhatIf` and `-BiblesPath` are supported.
+than replacing the file. With no `-Languages` it shows a numbered language
+menu; `-Languages ctd,eng` (or `all`) skips it. `-WhatIf` and `-BiblesPath`
+are supported.
 [`tools/Install.bat`](tools/Install.bat) is the double-click wrapper.
 
 **Book names.** The template's metadata names the template's books, so both
@@ -128,14 +144,16 @@ templates — 2.1 and 2.2.1 headers, plus a 1.2 one that must be rejected —
 through both build paths and asserts the bundle id is replaced, every other
 `id` and the publication `<content>` map are left alone, and the book names are
 localized in each `<names>` entry shape.
-[`tools/validate.py`](tools/validate.py) checks structure, XML and book
-coverage. All three run in CI.
+[`tools/validate.py`](tools/validate.py) checks structure, XML, book and
+chapter coverage, and that every Bible's language is one the installers offer. All three run in CI.
 
 **Releases.** Build the `.rvbible` files on a Mac with ProPresenter and commit
 `dist/`. Push a `v*` tag:
 [`.github/workflows/release.yml`](.github/workflows/release.yml) runs
 [`tools/make-pkg.sh`](tools/make-pkg.sh) to wrap the committed `dist/` as
-`MyanmarBibles.pkg`, zips the Windows layout as `MyanmarBibles-windows.zip`, and
+`MyanmarBibles.pkg` — one component per language, offered as checkboxes on the
+Installer's "Installation Type" page, laid out by
+[`tools/pkg_layout.py`](tools/pkg_layout.py) — zips the Windows layout as `MyanmarBibles-windows.zip`, and
 attaches both plus the raw `.rvbible` files to the release. The pkg is unsigned;
 `make-pkg.sh` carries a TODO with the signing and notarization commands.
 

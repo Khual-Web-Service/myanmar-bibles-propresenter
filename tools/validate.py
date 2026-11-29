@@ -9,6 +9,7 @@ Checks, per bundle:
     <book code="..."> matching its filename
   * all 66 canonical books are present
   * every book has all of its chapters, numbered 1..N with none missing
+  * every Bible's language is one the installers offer
 
 Usage: python3 tools/validate.py
 """
@@ -120,9 +121,22 @@ def check(bundle_dir: Path, entry: dict, errors: list, warnings: list) -> None:
 
 
 def main() -> int:
-    manifest = json.loads((ROOT / "bibles.json").read_text())["bibles"]
+    data = json.loads((ROOT / "bibles.json").read_text(encoding="utf-8"))
+    manifest = data["bibles"]
     errors: list[str] = []
     warnings: list[str] = []
+
+    # The installers offer one choice per entry in "languages"; a Bible whose
+    # language is not there could never be installed.
+    languages = [lang.get("code") for lang in data.get("languages", [])]
+    if not languages:
+        errors.append("bibles.json has no 'languages' list for the installers")
+    for code in sorted({c for c in languages if languages.count(c) > 1}):
+        errors.append(f"bibles.json lists language {code!r} more than once")
+    for entry in manifest:
+        if entry.get("language") not in languages:
+            errors.append(f"{entry['abbreviation']}: language {entry.get('language')!r} "
+                          "is not in bibles.json 'languages', so no installer offers it")
 
     for entry in manifest:
         bundle_dir = ROOT / "bibles" / entry["abbreviation"]
