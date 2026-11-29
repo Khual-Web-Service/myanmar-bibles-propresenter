@@ -30,7 +30,7 @@ jobs:
       # into it (created on the commit the run is for), or only builds.
       RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check the committed packages are there
         run: |
