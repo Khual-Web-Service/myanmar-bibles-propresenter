@@ -93,7 +93,7 @@ jobs:
 
           Download **MyanmarBibles-windows.zip** from the Assets list below, open
           the folder inside it, and follow the steps in the
-          [README](https://github.com/Khual-Web-Service/myanmar-bibles-propresenter#install-windows).
+          [README](https://github.com/Khual-Web-Service/tedim-bible-propresenter#install-windows).
           NOTES
           gh release create "$GITHUB_REF_NAME" \
             --title "$GITHUB_REF_NAME" \

@@ -6,7 +6,7 @@ ProPresenter 7 — free, with a double-click installer for Mac and Windows.
 ## Install (Mac)
 
 1. Open the
-   [Releases page](https://github.com/Khual-Web-Service/myanmar-bibles-propresenter/releases/latest).
+   [Releases page](https://github.com/Khual-Web-Service/tedim-bible-propresenter/releases/latest).
 2. Scroll to the **Assets** list near the bottom of that page.
 3. Click **MyanmarBibles.pkg** to download it.
 4. Open your Downloads folder and find **MyanmarBibles.pkg**.
@@ -30,7 +30,7 @@ ProPresenter 7 — free, with a double-click installer for Mac and Windows.
 ## Install (Windows)
 
 1. Open the
-   [Releases page](https://github.com/Khual-Web-Service/myanmar-bibles-propresenter/releases/latest).
+   [Releases page](https://github.com/Khual-Web-Service/tedim-bible-propresenter/releases/latest).
 2. Scroll to the **Assets** list near the bottom of that page.
 3. Click **MyanmarBibles-windows.zip** to download it.
 4. Right-click the download and choose **Extract All**, then **Extract**.
