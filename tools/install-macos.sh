@@ -310,6 +310,8 @@ for bundle in "$repo_root"/bibles/*/; do
 
     # ProPresenter's own metadata, which names the translation in its UI.
     cp "$bundle/rvmetadata.xml" "$stage/rvmetadata.xml"
+    # Never let the template's license describe our translation.
+    rm -f "$stage/license.xml"
     if [ -f "$bundle/license.xml" ]; then
         cp "$bundle/license.xml" "$stage/license.xml"
     fi

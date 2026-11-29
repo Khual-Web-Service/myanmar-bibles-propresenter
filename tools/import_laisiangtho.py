@@ -55,14 +55,22 @@ IMPORTS = [
     ("MIZOCL", "1048", "Common Language Bible (Mizo 1995)", "Mizo", "Latin"),
     ("MARA", "mara2011", "Khazopa Chabu Pathaipa (Mara 2011)", "Chin: Mara", "Latin"),
     ("THADOU", "1879", "Pathen Thutheng Bu (Thadou 2015)", "Thadou", "Latin"),
-    ("MSV", "mcl2005", "Myanmar Standard Version (2005)", "Burmese", "Myanmar"),
-    ("MCL", "1391", "Myanmar Common Language (2005)", "Burmese", "Myanmar"),
+    # 1391 is YouVersion's Myanmar Standard Bible (MSBU), not a 2005 Bible
+    # Society text: laisiangtho's year, publisher and Burmese shortname for it
+    # (and for mcl2005) are crossed over. Its license line is set in LICENSES.
+    ("MSB", "1391", "Myanmar Standard Bible", "Burmese", "Myanmar"),
     ("MNWT", "jwmynwt", "New World Translation (Burmese 2010)", "Burmese", "Myanmar"),
     ("JCLB", "348", "Jinghpaw Common Language Bible (2009)", "Jinghpaw", "Latin"),
     ("JHVB", "2647", "Jinghpaw Hanson Version Bible (2009)", "Jinghpaw", "Latin"),
 ]
 
-# code, eBible corpus id, ProPresenter name, language name, ISO 639-3, license, book names
+# License lines where laisiangtho's publisher/year are wrong.
+LICENSES = {
+    "MSB": "Myanmar Standard Bible © 2013, 2017 Global Bible Initiative",
+}
+
+# code, eBible id, ProPresenter name, language name, ISO 639-3, license, book names
+# (None: take each book's names from its USFM \\toc1/\\toc2/\\toc3 lines)
 EBIBLE_IMPORTS = [
     ("MATU", "hltmcsb", "Baibal Olcim (Matu Chin)", "Chin: Matu", "hlt",
      "Matupi Chin Standard Bible, public domain (CC BY-SA 4.0 in Myanmar), via eBible.org",
@@ -92,7 +100,27 @@ EBIBLE_IMPORTS = [
      Zekhariah|Malakhi|Matthai|Mark|Luk|Jawhan|Guncei|Rom|1 Kawrin|2 Kawrin|Galati|
      Efisa|Filippi|Kolosa|1 Thesalon|2 Thesalon|1 Timote|2 Timote|Titu|Filemon|Hebru|
      Jem|1 Piter|2 Piter|1 Jawhan|2 Jawhan|3 Jawhan|Judah|Papholawk"""),
+    # The Myanmar Common Language Bible (laisiangtho's mcl2005 is the same text,
+    # but has Genesis 1 in place of Proverbs 25 and Habakkuk 3 and drops every
+    # table). eBible's copy leaves Habakkuk 3 empty: there is no source for it.
+    ("MCL", "mya", "Myanmar Common Language Bible (2005)", "Burmese", "mya",
+     "Common Language Bible © 2005 Bible Society of Myanmar, via eBible.org", None),
 ]
+
+
+def _kjv_last() -> dict:
+    last = {}
+    for f in (ROOT / "bibles" / "KJV" / "USX").glob("*.usx"):
+        chapter = None
+        for m in re.finditer(r'<chapter number="(\d+)"|<verse number="([\d-]+)"', f.read_text(encoding="utf-8")):
+            if m.group(1):
+                chapter = int(m.group(1))
+            else:
+                last[(f.stem, chapter)] = int(m.group(2).split("-")[-1])
+    return last
+
+
+KJV_LAST = _kjv_last()
 
 
 def clean(s: str) -> str:
@@ -111,12 +139,22 @@ def usx(code: str, name: str, short: str, chapters: dict) -> str:
     ]
     for cnum in sorted(chapters, key=int):
         out.append(f'  <chapter number="{int(cnum)}" style="c" />')
-        for vnum, verse in sorted(chapters[cnum]["verse"].items(), key=lambda kv: int(kv[0].split("-")[0])):
+        verses = sorted(((k, v) for k, v in chapters[cnum]["verse"].items() if v and clean(v.get("text"))),
+                        key=lambda kv: int(str(kv[0]).split("-")[0]))
+        for i, (vnum, verse) in enumerate(verses):
             text = clean(verse.get("text"))
-            if not text:
-                continue
+            first = int(str(vnum).split("-")[0])
+            label = vnum if "-" in str(vnum) else first
+            if verse.get("merge"):
+                # laisiangtho's "merge" only flags a bridge (its value is always first+1);
+                # the bridge really runs up to the verse before the next one present,
+                # or to the end of the chapter (KJV numbering) for the last verse.
+                end = (int(str(verses[i + 1][0]).split("-")[0]) - 1 if i + 1 < len(verses)
+                       else KJV_LAST.get((code, int(cnum)), first))
+                if end > first:
+                    label = f"{first}-{end}"
             out.append('  <para style="p">')
-            out.append(f'    <verse number="{vnum if "-" in str(vnum) else int(vnum)}" style="v" />{escape(text)}')
+            out.append(f'    <verse number="{label}" style="v" />{escape(text)}')
             out.append("  </para>")
     out.append("</usx>")
     return "\n".join(out) + "\n"
@@ -195,7 +233,8 @@ def convert(src: Path, code, ident, name, lang, script) -> dict:
     iso = info["language"]["name"]
     publisher = clean(info.get("publisher")) or "the copyright holder"
     year = clean(info.get("year"))
-    license_ = f"{name} © {publisher}" + (f", {year}" if year and year not in name else "")
+    license_ = LICENSES.get(code) or (
+        f"{name} © {publisher}" + (f", {year}" if year and year not in name else ""))
 
     out = ROOT / "bibles" / code
     for sub in ("USX", "USX_1"):
@@ -265,28 +304,46 @@ def read_usfm_book(path: Path):
     return code, chapters
 
 
+def usfm_book_names(path: Path) -> tuple:
+    """(long, short, abbreviation) from a USFM book's \\toc1/\\toc2/\\toc3 or \\h."""
+    found = {}
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        m = re.match(r"\\(toc1|toc2|toc3|h)\s+(.*)", line)
+        if m and clean(m.group(2)):
+            found.setdefault(m.group(1), clean(m.group(2)))
+    short = found.get("toc2") or found.get("h") or found.get("toc1") or path.stem
+    return (found.get("toc1") or short, short, found.get("toc3") or short)
+
+
 def convert_ebible(ebible: Path, code, ident, name, lang, iso, license_, book_names) -> dict:
-    names_list = [clean(n) for n in book_names.split("|")]
-    assert len(names_list) == 66, f"{code}: need 66 book names, got {len(names_list)}"
+    names_list = [clean(n) for n in book_names.split("|")] if book_names else None
+    assert names_list is None or len(names_list) == 66, f"{code}: need 66 book names"
     folder = ebible / ident
     assert folder.is_dir(), f"{code}: unzip {ident}_usfm.zip into {folder}"
     books: dict = {c: {} for c in BOOKS}
+    toc: dict = {}
     for path in sorted(folder.glob("*.usfm")):
         book, chapters = read_usfm_book(path)
         if book in books:
             books[book] = chapters
+            toc[book] = usfm_book_names(path)
     out = ROOT / "bibles" / code
     for sub in ("USX", "USX_1"):
         (out / sub).mkdir(parents=True, exist_ok=True)
     names = {}
-    for c, long_ in zip(BOOKS, names_list):
+    for i, c in enumerate(BOOKS):
         assert books[c], f"{code}: {c} is empty in {ident}"
-        names[c] = (long_, long_, long_)
-        text = usx(c, long_, long_, books[c])
+        if names_list:
+            names[c] = (names_list[i],) * 3
+        else:
+            names[c] = toc[c]
+        long_, short, _ = names[c]
+        text = usx(c, long_, short, books[c])
         for sub in ("USX", "USX_1"):
             (out / sub / f"{c}.usx").write_text(text, encoding="utf-8")
     (out / "metadata.xml").write_text(
-        metadata(code, name, iso, lang, "Latin", license_, names), encoding="utf-8")
+        metadata(code, name, iso, lang, "Myanmar" if iso == "mya" else "Latin", license_, names),
+        encoding="utf-8")
     (out / "rvmetadata.xml").write_text(rvmetadata(code, name, license_), encoding="utf-8")
     return {
         "uuid": str(uuid.uuid5(uuid.NAMESPACE_URL, "laisiangtho:" + code)),

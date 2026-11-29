@@ -39,7 +39,12 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$manifest = Get-Content (Join-Path $repoRoot 'bibles.json') -Raw | ConvertFrom-Json
+# -Encoding UTF8: Windows PowerShell 5.1 otherwise reads the file as ANSI and
+# garbles the Burmese names.
+$manifest = Get-Content (Join-Path $repoRoot 'bibles.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+# Let the console show Burmese names (needs a font with Myanmar script, as
+# Windows Terminal and Windows 10+ consoles have).
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 if (Get-Process -Name 'ProPresenter' -ErrorAction SilentlyContinue) {
     throw 'ProPresenter is running. Quit it first, then run this script again.'
@@ -89,6 +94,9 @@ if ($Languages) {
         $code = $offered[$i].code
         $abbrs = ($manifest.bibles | Where-Object { $_.language -eq $code } | ForEach-Object { $_.abbreviation }) -join ', '
         Write-Host ('  {0,2}  {1,-20} {2}' -f ($i + 1), $offered[$i].name, $abbrs)
+        foreach ($named in @($manifest.bibles | Where-Object { $_.language -eq $code -and $_.local_name })) {
+            Write-Host ('{0,28}{1} = {2}' -f '', $named.abbreviation, $named.local_name)
+        }
     }
     $defaults = ($offered | Where-Object { $_.default } | ForEach-Object { $_.name }) -join ' and '
     Write-Host ''

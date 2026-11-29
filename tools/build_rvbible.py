@@ -170,6 +170,8 @@ def stage(bundle_dir: Path, work: Path, template_dir: Path | None) -> Path:
         shutil.copy2(ldml, staged / "release" / ldml.name)
 
     shutil.copy2(bundle_dir / "rvmetadata.xml", staged / "rvmetadata.xml")
+    # Never let the template's license describe our translation.
+    (staged / "license.xml").unlink(missing_ok=True)
     if (bundle_dir / "license.xml").is_file():
         shutil.copy2(bundle_dir / "license.xml", staged / "license.xml")
 
