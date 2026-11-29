@@ -156,6 +156,10 @@ Installer's "Installation Type" page, laid out by
 [`tools/pkg_layout.py`](tools/pkg_layout.py) — zips the Windows layout as `MyanmarBibles-windows.zip`, and
 attaches both plus the raw `.rvbible` files to the release. The pkg is unsigned;
 `make-pkg.sh` carries a TODO with the signing and notarization commands.
+Without a terminal, run the **Release** workflow by hand from the Actions tab
+(or the API) and type the new tag, e.g. `v1.1.0`: it creates that tag on the
+chosen branch and publishes the same release. Left empty, a manual run only
+builds and checks the installers.
 
 ## Credits
 
