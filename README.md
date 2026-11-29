@@ -1,7 +1,20 @@
 # Myanmar Bibles for ProPresenter
 
-Adds 22 Bibles in Zomi/Zo, Chin, Mizo, Kuki, Kachin, Burmese and English to
-ProPresenter 7 — free, with a double-click installer for Mac and Windows.
+Free Bibles for **ProPresenter 7** on **Mac and Windows**, for churches from
+Myanmar (Burma) and the Chin–Mizo–Kuki hills: 22 Bibles in 15 languages, and
+you pick the languages your church uses when you install.
+
+The languages are **Tedim (Zolai)** — *Lai Siangtho* — **Zo / Zou** (*Lai
+Siengthou*), **Paite**, **Sizang (Siyin)**, **Thadou (Kuki)** (*Pathen Thutheng
+Bu*), **Falam** and **Hakha (Lai)** (*Baibal Thianghlim*, *Baibal Thiang*),
+**Mara**, **Matu**, **Thaiphum** and **Eastern Khumi** Chin, **Mizo** (*Pathian
+Lehkhabu Thianghlim*), **Jinghpaw (Kachin)**, **Burmese** (သမ္မာကျမ်းစာ —
+Judson, Myanmar Standard and Common Language Bibles) and **English** (King
+James Version). Each one shows up in ProPresenter's Bible view with its own
+book names, ready to put verses on screen.
+
+**Easiest download, step by step:** [khual.net/myanmar-bibles](https://khual.net/myanmar-bibles).
+The steps below do the same thing from this page.
 
 ## Install (Mac)
 
