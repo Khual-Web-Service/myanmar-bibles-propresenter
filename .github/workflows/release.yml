@@ -80,6 +80,10 @@ jobs:
           # The install steps go above the auto-generated notes so someone who
           # lands on the release page does not have to find the README.
           cat > release-notes.md <<'NOTES'
+          **Myanmar Bibles for ProPresenter** — 22 free Bibles in 15 languages
+          for ProPresenter 7 on Mac and Windows. Step-by-step download page:
+          [khual.net/myanmar-bibles](https://khual.net/myanmar-bibles).
+
           ## Install (Mac)
 
           1. Download **MyanmarBibles.pkg** from the Assets list below.
