@@ -3,6 +3,7 @@ REM Double-click installer for Windows. Runs install-windows.ps1, asking for
 REM administrator rights first, because the ProPresenter Bibles folder under
 REM ProgramData needs them.
 setlocal
+title Myanmar Bibles for ProPresenter - Khual Web Service
 
 REM The PowerShell script sits next to this file in a checkout, and under
 REM tools\ in the release zip. Accept either.
@@ -30,6 +31,7 @@ set "RESULT=%errorlevel%"
 echo.
 if not "%RESULT%"=="0" echo The installer reported a problem ^(code %RESULT%^).
 echo Quit ProPresenter completely and open it again to see the Bibles.
+echo Help and updates: https://khual.net/myanmar-bibles
 echo.
 pause
 exit /b %RESULT%
