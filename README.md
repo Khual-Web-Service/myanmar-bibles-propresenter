@@ -19,7 +19,7 @@ The steps below do the same thing from this page.
 ## Install (Mac)
 
 1. Open the
-   [Releases page](https://github.com/Khual-Web-Service/tedim-bible-propresenter/releases/latest).
+   [Releases page](https://github.com/Khual-Web-Service/myanmar-bibles-propresenter/releases/latest).
 2. Scroll to the **Assets** list near the bottom of that page.
 3. Click **MyanmarBibles.pkg** to download it.
 4. Open your Downloads folder and find **MyanmarBibles.pkg**.
@@ -43,7 +43,7 @@ The steps below do the same thing from this page.
 ## Install (Windows)
 
 1. Open the
-   [Releases page](https://github.com/Khual-Web-Service/tedim-bible-propresenter/releases/latest).
+   [Releases page](https://github.com/Khual-Web-Service/myanmar-bibles-propresenter/releases/latest).
 2. Scroll to the **Assets** list near the bottom of that page.
 3. Click **MyanmarBibles-windows.zip** to download it.
 4. Right-click the download and choose **Extract All**, then **Extract**.

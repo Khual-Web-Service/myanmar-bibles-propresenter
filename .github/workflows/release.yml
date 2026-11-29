@@ -113,7 +113,7 @@ jobs:
           the folder inside it, and double-click **Install.bat**. Type the
           numbers of the languages you want (for example `1 15` for Tedim and
           English), or press Enter for Tedim and English. Full steps are in the
-          [README](https://github.com/Khual-Web-Service/tedim-bible-propresenter#install-windows).
+          [README](https://github.com/Khual-Web-Service/myanmar-bibles-propresenter#install-windows).
           NOTES
           gh release create "$RELEASE_TAG" \
             --target "$GITHUB_SHA" \
