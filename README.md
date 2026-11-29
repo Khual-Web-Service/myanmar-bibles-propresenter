@@ -152,6 +152,9 @@ git clone --depth 1 https://github.com/laisiangtho/bible ../laisiangtho-bible
 python3 tools/import_laisiangtho.py ../laisiangtho-bible   # rewrites bibles/<CODE>/ and bibles.json
 ```
 
-Matu, Thaiphum and Eastern Khumi come from eBible.org instead (Matu because
-the laisiangtho copy has its New Testament books misnumbered). Pass
-`--ebible <clone of github.com/BibleNLP/ebible>` to rebuild it.
+Matu, Thaiphum and Eastern Khumi come from eBible.org's USFM downloads instead
+(Matu because the laisiangtho copy has its New Testament books misnumbered).
+Unzip `https://ebible.org/Scriptures/<id>_usfm.zip` for `hltmcsb`, `cekak` and
+`cth` into one folder each and pass `--ebible <that folder>`. The importer
+reads USFM rather than the BibleNLP corpus, because the corpus uses Hebrew
+verse numbering and drops Malachi 4.
