@@ -46,6 +46,13 @@ $manifest = Get-Content (Join-Path $repoRoot 'bibles.json') -Raw -Encoding UTF8 
 # Windows Terminal and Windows 10+ consoles have).
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
+try { $Host.UI.RawUI.WindowTitle = 'Myanmar Bibles for ProPresenter - Khual Web Service' } catch { }
+Write-Host ''
+Write-Host '  ==================================================' -ForegroundColor DarkYellow
+Write-Host '    Myanmar Bibles for ProPresenter' -ForegroundColor Yellow
+Write-Host '    by Khual Web Service  -  khual.net' -ForegroundColor Gray
+Write-Host '  ==================================================' -ForegroundColor DarkYellow
+
 if (Get-Process -Name 'ProPresenter' -ErrorAction SilentlyContinue) {
     throw 'ProPresenter is running. Quit it first, then run this script again.'
 }
@@ -177,3 +184,5 @@ if ($PSCmdlet.ShouldProcess($prefFile, 'Write merged BibleData.proPref')) {
 }
 
 Write-Host 'Done. Start ProPresenter and open the Bible view.'
+Write-Host 'Help and updates: https://khual.net/myanmar-bibles' -ForegroundColor Gray
+Write-Host 'Made free for churches by Khual Web Service - khual.net' -ForegroundColor DarkYellow

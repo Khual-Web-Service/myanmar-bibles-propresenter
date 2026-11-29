@@ -10,7 +10,8 @@ For each language in bibles.json "languages" that has Bibles, writes:
   <work>/pkgs/<code>/scripts/postinstall                          see below
 and once:
   <work>/distribution.xml   the Installer choices, shown on "Installation Type"
-  <work>/resources/welcome.txt
+  <work>/resources/welcome.txt, conclusion.txt and the KWS background art
+  (assets/installer/background-light.png and background-dark.png)
 
 The Installer always opens on the language list (customize="always"), with
 the "default" languages ticked, so a church installs only what it reads.
@@ -76,7 +77,9 @@ fi
 exit 0
 """
 
-WELCOME = """This adds Bibles to ProPresenter 7.
+WELCOME = """Myanmar Bibles for ProPresenter, by Khual Web Service (khual.net).
+
+This adds Bibles to ProPresenter 7.
 
 On the next screens, tick the languages your church uses and untick the rest. \
 Only the languages you tick are installed. You can run this installer again \
@@ -84,6 +87,23 @@ later to add more.
 
 Quit ProPresenter before installing, and open it again afterwards.
 """
+
+CONCLUSION = """The Bibles you chose are installed.
+
+Quit ProPresenter completely (Cmd+Q) and open it again, then look in the Bible view. \
+If a Bible is missing, quit and open ProPresenter once more.
+
+Need another language later? Run this installer again and tick it.
+
+Help, updates and bug reports: khual.net/myanmar-bibles
+
+Made free for churches by Khual Web Service · khual.net
+"""
+
+# KWS branding for the Installer window, drawn in its lower-left corner.
+# Each is a 2x image; scaling "proportional" shows it at 1x size, sharp on
+# Retina. background-dark is the Dark Mode version.
+BACKGROUNDS = ("background-light.png", "background-dark.png")
 
 
 def shell_words(items) -> str:
@@ -142,11 +162,20 @@ def layout(work: Path, version: str, dist: Path) -> list:
 
     (work / "resources").mkdir()
     (work / "resources" / "welcome.txt").write_text(WELCOME, encoding="utf-8")
+    (work / "resources" / "conclusion.txt").write_text(CONCLUSION, encoding="utf-8")
+    for name in BACKGROUNDS:
+        source = ROOT / "assets" / "installer" / name
+        if not source.is_file():
+            sys.exit(f"Missing installer artwork: {source}")
+        shutil.copy2(source, work / "resources" / name)
     (work / "distribution.xml").write_text("\n".join([
         '<?xml version="1.0" encoding="utf-8"?>',
         '<installer-gui-script minSpecVersion="2">',
         '    <title>Myanmar Bibles for ProPresenter</title>',
         '    <welcome file="welcome.txt" mime-type="text/plain"/>',
+        '    <conclusion file="conclusion.txt" mime-type="text/plain"/>',
+        '    <background file="background-light.png" mime-type="image/png" alignment="bottomleft" scaling="proportional"/>',
+        '    <background-darkAqua file="background-dark.png" mime-type="image/png" alignment="bottomleft" scaling="proportional"/>',
         '    <options customize="always" require-scripts="false" hostArchitectures="x86_64,arm64"/>',
         '    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>',
         '    <choices-outline>',
